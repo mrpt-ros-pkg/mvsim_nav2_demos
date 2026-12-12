@@ -37,6 +37,10 @@ MVSIM_ROS2_PARAMS_FILE = os.path.join(mvsimDir, 'mvsim_tutorial',
                                       'mvsim_ros2_params.yaml')
 RVIZ2_FILE = os.path.join(mvsimNav2DemoDir, 'rviz',
                           'tb3.rviz')
+# Nav2 plugin naming and BT plugin loading changed after Iron.
+NAV2_PARAMS_FILE = ('turtlebot_nav2_params.yaml'
+                    if os.environ.get('ROS_DISTRO') in ('humble', 'iron')
+                    else 'turtlebot_nav2_params_jazzy.yaml')
 
 
 def generate_launch_description():
@@ -61,7 +65,7 @@ def generate_launch_description():
     declare_params_file_cmd = DeclareLaunchArgument(
         'params_file',
         default_value=os.path.join(
-            mvsimNav2DemoDir, 'params', 'turtlebot_nav2_params.yaml'),
+            mvsimNav2DemoDir, 'params', NAV2_PARAMS_FILE),
         description='Full path to the ROS2 parameters file to use for all launched nodes')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
