@@ -35,6 +35,13 @@ Usage:
 
 This package is based on [nav2_bringup](https://github.com/ros-planning/navigation2/tree/main/nav2_bringup), so we inherit their Apache-2 License here.
 
+### Remote teleop over LiveKit
+
+To drive the turtlebot demo and send it Nav2 goals from another ROS domain through
+[LiveKit ROS Portal](https://github.com/livekit/ros-portal), see the separate
+[mvsim_nav2_livekit_demo](https://github.com/SRai22/mvsim_nav2_livekit_demo) repo.
+It is maintained outside this repository.
+
 ### Multi-agent demo
 
 > ROS2 Humble only ([Issue](https://github.com/ros2/rviz/issues/463) is occurred in Iron and Jazzy.)
