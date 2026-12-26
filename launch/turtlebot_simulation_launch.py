@@ -24,6 +24,7 @@ from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch.substitutions import TextSubstitution
 #from ament_index_python import get_package_share_directory
 import os
@@ -37,6 +38,10 @@ MVSIM_ROS2_PARAMS_FILE = os.path.join(mvsimDir, 'mvsim_tutorial',
                                       'mvsim_ros2_params.yaml')
 RVIZ2_FILE = os.path.join(mvsimNav2DemoDir, 'rviz',
                           'tb3.rviz')
+# Nav2 plugin naming and BT plugin loading changed after Iron.
+NAV2_PARAMS_FILE = ('turtlebot_nav2_params.yaml'
+                    if os.environ.get('ROS_DISTRO') in ('humble', 'iron')
+                    else 'turtlebot_nav2_params_jazzy.yaml')
 
 
 def generate_launch_description():
@@ -57,16 +62,17 @@ def generate_launch_description():
     use_respawn = LaunchConfiguration('use_respawn')
 
     headless = LaunchConfiguration('headless')
+    use_rviz = LaunchConfiguration('use_rviz')
 
     declare_params_file_cmd = DeclareLaunchArgument(
         'params_file',
         default_value=os.path.join(
-            mvsimNav2DemoDir, 'params', 'turtlebot_nav2_params.yaml'),
+            mvsimNav2DemoDir, 'params', NAV2_PARAMS_FILE),
         description='Full path to the ROS2 parameters file to use for all launched nodes')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
         'use_sim_time',
-        default_value='false',
+        default_value='True',
         description='Use simulation (Gazebo/MVsim) clock if true')
 
     declare_autostart_cmd = DeclareLaunchArgument(
@@ -80,6 +86,14 @@ def generate_launch_description():
     declare_use_respawn_cmd = DeclareLaunchArgument(
         'use_respawn', default_value='False',
         description='Whether to respawn if a node crashes. Applied when composition is disabled.')
+
+    declare_headless_cmd = DeclareLaunchArgument(
+        'headless', default_value='False',
+        description='Run MVSim without its GUI window')
+
+    declare_use_rviz_cmd = DeclareLaunchArgument(
+        'use_rviz', default_value='True',
+        description='Whether to start RViz')
 
     declare_use_slam = DeclareLaunchArgument(
         'use_slam', default_value='False',
@@ -115,7 +129,7 @@ def generate_launch_description():
             MVSIM_ROS2_PARAMS_FILE,
             {
                 "world_file": LaunchConfiguration('world_file'),
-                "headless": False
+                "headless": ParameterValue(headless, value_type=bool)
             }]
     )
 
@@ -123,6 +137,8 @@ def generate_launch_description():
         package='rviz2',
         executable='rviz2',
         name='rviz2',
+        condition=IfCondition(use_rviz),
+        parameters=[{'use_sim_time': ParameterValue(use_sim_time, value_type=bool)}],
         arguments=[
                 '-d', [RVIZ2_FILE]]
     )
@@ -130,8 +146,6 @@ def generate_launch_description():
     # Create the launch description and populate
     ld = LaunchDescription()
     ld.add_entity(world_file_launch_arg)
-    ld.add_entity(mvsim_node)
-    ld.add_entity(rviz2_node)
 
     # Declare the launch options
     ld.add_action(declare_params_file_cmd)
@@ -140,7 +154,12 @@ def generate_launch_description():
     ld.add_action(declare_use_composition_cmd)
     ld.add_action(declare_use_respawn_cmd)
     ld.add_action(declare_use_slam)
+    ld.add_action(declare_headless_cmd)
+    ld.add_action(declare_use_rviz_cmd)
 
+    # (after the declarations above, which they use)
+    ld.add_entity(mvsim_node)
+    ld.add_entity(rviz2_node)
     ld.add_action(bringup_cmd)
 
     return ld
