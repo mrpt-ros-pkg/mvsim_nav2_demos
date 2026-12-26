@@ -7,7 +7,7 @@ Launch and configuration files for running [Nav2](https://navigation.ros.org/) o
 Usage:
 
 - Clone into your `workspace/src` directory.
-- Install dependencies (TESTED ON ROS humble !!):
+- Install dependencies (tested on ROS 2 Humble, Jazzy and Lyrical):
 
   ```bash
   sudo apt install \
@@ -32,6 +32,8 @@ Usage:
 
   ros2 launch mvsim_nav2_demos greenhouse_simulation_launch.py world_file:=$(pwd)/src/mvsim_nav2_demos/launch/demo_greenhouse_jjaa.world.xml
   ```
+
+  Add `headless:=True use_rviz:=False` to run them without any window (e.g. in Docker).
 
 This package is based on [nav2_bringup](https://github.com/ros-planning/navigation2/tree/main/nav2_bringup), so we inherit their Apache-2 License here.
 
