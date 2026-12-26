@@ -14,8 +14,10 @@ Usage:
     ros-$ROS_DISTRO-mvsim \
     ros-$ROS_DISTRO-navigation2 \
     ros-$ROS_DISTRO-nav2-bringup \
-    ros-$ROS_DISTRO-turtlebot3*
+    ros-$ROS_DISTRO-rviz2
   ```
+
+  or `rosdep install --from-paths src --ignore-src -y` from your workspace.
 
 - Build as usual (colcon build).
 

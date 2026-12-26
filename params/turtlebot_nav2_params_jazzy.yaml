@@ -69,7 +69,7 @@ controller_server:
     min_y_velocity_threshold: 0.5
     min_theta_velocity_threshold: 0.001
     failure_tolerance: 0.3
-    progress_checker_plugin: "progress_checker"
+    progress_checker_plugins: ["progress_checker"]
     goal_checker_plugins: ["general_goal_checker"] # "precise_goal_checker"
     controller_plugins: ["FollowPath"]
 
@@ -178,7 +178,6 @@ local_costmap:
 global_costmap:
   global_costmap:
     ros__parameters:
-      map_topic: "/global_costmap/costmap"   # JLBC
       origin_x: -15.0
       origin_y: -15.0
       width: 30
@@ -208,7 +207,7 @@ global_costmap:
           obstacle_min_range: 0.0
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
-        map_topic: "/global_costmap/costmap"  # newer Nav2 ignores the one above
+        map_topic: "/global_costmap/costmap"   # JLBC (these worlds publish no map)
         map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -255,8 +254,8 @@ smoother_server:
 behavior_server:
   ros__parameters:
     enable_stamped_cmd_vel: false  # MVsim subscribes to Twist; Kilted defaults to TwistStamped
-    costmap_topic: local_costmap/costmap_raw
-    footprint_topic: local_costmap/published_footprint
+    local_costmap_topic: local_costmap/costmap_raw
+    local_footprint_topic: local_costmap/published_footprint
     cycle_frequency: 10.0
     behavior_plugins: ["spin", "backup", "drive_on_heading", "assisted_teleop", "wait"]
     spin:
@@ -269,7 +268,8 @@ behavior_server:
       plugin: "nav2_behaviors::Wait"
     assisted_teleop:
       plugin: "nav2_behaviors::AssistedTeleop"
-    global_frame: odom
+    local_frame: odom
+    global_frame: map
     robot_base_frame: base_link
     transform_tolerance: 0.1
     use_sim_time: False
