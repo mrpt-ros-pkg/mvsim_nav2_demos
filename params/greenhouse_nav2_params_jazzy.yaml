@@ -190,7 +190,7 @@ global_costmap:
       robot_radius: 1.00
       resolution: 0.05
       track_unknown_space: true
-      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+      plugins: ["obstacle_layer", "inflation_layer"]  # these worlds publish no grid map
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: True
@@ -205,10 +205,6 @@ global_costmap:
           raytrace_min_range: 0.5
           obstacle_max_range: 5.0
           obstacle_min_range: 1.5
-      static_layer:
-        plugin: "nav2_costmap_2d::StaticLayer"
-        map_topic: "/global_costmap/costmap"   # JLBC (these worlds publish no map)
-        map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
